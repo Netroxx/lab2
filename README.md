@@ -1,1 +1,1 @@
-# lab2
+# Desenvolvimento do Laboratório 2 - Sistema de Alugel
