@@ -95,21 +95,6 @@ Divisão em subsistemas:
 
 ---
 
-## 📂 Estrutura de Pastas
-.
-├── docs/ # 📁 Documentação do projeto
-│ ├── CasosUso.pdf
-│ ├── DiagramaPacotes.pdf
-│ ├── DiagramaUML.pdf
-│ ├── Personas.pdf
-│
-├── src/ # 💻 Código fonte
-│
-├── README.md # 📄 Documentação principal
-.
-
-
-
 ---
 
 ## 📊 Diagramas
