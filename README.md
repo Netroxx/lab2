@@ -106,6 +106,8 @@ Divisão em subsistemas:
 ├── src/ # 💻 Código fonte
 │
 ├── README.md # 📄 Documentação principal
+.
+
 
 
 ---
