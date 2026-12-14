@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Painel de Avaliações Financeiras')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Mesa de Avaliação Financeira</h1>
+            <p class="page-subtitle" th:text="${agente.razaoSocial} + ' (' + ${agente.tipoAgente.descricao} + ') · Taxa padrão: ' + ${agente.taxaJurosPadrao} + '% a.m.'">Agente</p>
+        </div>
+        <a th:href="@{/contratos}" class="btn btn-secondary">Ver Contratos Emitidos</a>
+    </div>
+
+    <h2 style="font-size:1.2rem; margin-bottom:1rem;">Pedidos Aguardando Decisão (<span th:text="${#lists.size(pedidosPendentes)}">0</span>)</h2>
+
+    <div th:if="${#lists.isEmpty(pedidosPendentes)}" class="card" style="text-align:center; padding:2.5rem; margin-bottom:2rem;">
+        <h3>Tudo em dia!</h3>
+        <p class="page-subtitle">Não há pedidos pendentes de avaliação financeira no momento.</p>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1.35rem; margin-bottom:2.5rem;">
+        <div class="card" th:each="p : ${pedidosPendentes}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; border-bottom:1px solid var(--border); padding-bottom:1rem; margin-bottom:1rem;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                        <h3 th:text="'Pedido #' + ${p.id} + ' · ' + ${p.automovel.nomeCompleto}">Pedido</h3>
+                        <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.descricao}">Pendente</span>
+                        <span th:if="${p.solicitarCredito}" class="badge badge-info" th:text="'Crédito Solicitado (' + ${p.parcelasDesejadas} + 'x)'">Crédito</span>
+                    </div>
+                    <p class="page-subtitle" style="font-size:0.88rem; margin-top:0.25rem;"
+                       th:text="'Cliente: ' + ${p.cliente.nome} + ' · CPF ' + ${p.cliente.cpf} + ' · ' + ${p.cliente.profissao}">Cliente</p>
+                </div>
+                <div style="text-align:right;">
+                    <div class="kpi-label">Valor Estimado</div>
+                    <div style="font-size:1.4rem; font-weight:800; color:var(--primary);"
+                         th:text="'R$ ' + ${#numbers.formatDecimal(p.valorEstimado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);"
+                         th:text="${#temporals.format(p.dataInicio, 'dd/MM')} + ' a ' + ${#temporals.format(p.dataFim, 'dd/MM/yyyy')} + ' (' + ${p.quantidadeDias} + ' dias)'">Período</div>
+                </div>
+            </div>
+
+            <!-- Análise de Crédito & Fontes de Renda -->
+            <div class="grid-2" style="margin-bottom:1.25rem;">
+                <div style="background:var(--bg-subtle); padding:1rem; border-radius:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <strong>Indicadores Financeiros do Cliente</strong>
+                        <span class="badge"
+                              th:classappend="${p.cliente.faixaRisco == 'BAIXO'} ? 'badge-success' : (${p.cliente.faixaRisco == 'MÉDIO'} ? 'badge-warning' : 'badge-danger')"
+                              th:text="'Risco ' + ${p.cliente.faixaRisco} + ' · Score ' + ${p.cliente.scoreCredito}">Score</span>
+                    </div>
+                    <div style="font-size:0.86rem; margin-bottom:0.45rem;">
+                        Renda Mensal Total:
+                        <strong th:text="'R$ ' + ${#numbers.formatDecimal(p.cliente.rendaTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                        · Comprometimento da parcela:
+                        <strong th:text="${p.comprometimentoRenda} + '%'">10%</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             th:style="'width:' + ${p.comprometimentoRenda} + '%; background:' + (${p.comprometimentoRenda <= 30} ? 'var(--success)' : (${p.comprometimentoRenda <= 50} ? 'var(--warning)' : 'var(--danger)'))">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-subtle); padding:1rem; border-radius:12px;">
+                    <strong style="display:block; margin-bottom:0.45rem;">Fontes de Rendimento (máx. 3)</strong>
+                    <div th:if="${#lists.isEmpty(p.cliente.rendimentos)}" style="font-size:0.85rem; color:var(--danger);">
+                        ⚠ Cliente sem rendimentos declarados.
+                    </div>
+                    <div th:each="r : ${p.cliente.rendimentos}" style="display:flex; justify-content:space-between; font-size:0.86rem; padding:0.2rem 0;">
+                        <span th:text="${r.entidadeEmpregadora} + (${r.cargo != null} ? ' (' + ${r.cargo} + ')' : '')">Empresa</span>
+                        <strong th:text="'R$ ' + ${#numbers.formatDecimal(r.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações do Agente -->
+            <div class="grid-2" style="gap:1rem;">
+                <!-- Formulário de Aprovação e Emissão de Contrato -->
+                <form th:action="@{/agente/pedidos/{id}/aprovar(id=${p.id})}" method="post"
+                      style="border:1px solid rgba(16,185,129,0.35); background:var(--success-soft); padding:1rem; border-radius:12px; display:flex; flex-direction:column; gap:0.75rem;">
+                    <strong style="color:#059669;">✓ Aprovar e Emitir Contrato</strong>
+                    <div class="grid-2" style="gap:0.65rem;">
+                        <div class="form-group">
+                            <label class="form-label">Taxa de Juros (% a.m.)</label>
+                            <input type="number" step="0.01" name="taxaJuros" class="form-control"
+                                   th:value="${p.solicitarCredito} ? ${agente.taxaJurosPadrao} : 0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Parcelas</label>
+                            <input type="number" min="1" max="24" name="parcelas" class="form-control" th:value="${p.parcelasDesejadas}">
+                        </div>
+                    </div>
+                    <input type="text" name="parecerFinanceiro" class="form-control" placeholder="Parecer financeiro favorável..." value="Crédito e cadastro aprovados conforme política vigente.">
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="submit" class="btn btn-success btn-sm">Aprovar &amp; Gerar Contrato</button>
+                        <a th:href="@{/pedidos/{id}/editar(id=${p.id})}" class="btn btn-secondary btn-sm">Modificar Pedido</a>
+                    </div>
+                </form>
+
+                <!-- Formulário de Análise / Rejeição -->
+                <div style="display:flex; flex-direction:column; gap:0.75rem; justify-content:space-between;">
+                    <form th:if="${p.status.name() == 'PENDENTE'}" th:action="@{/agente/pedidos/{id}/analisar(id=${p.id})}" method="post">
+                        <button type="submit" class="btn btn-secondary btn-sm btn-block">🔍 Assumir e Colocar Em Análise</button>
+                    </form>
+
+                    <form th:action="@{/agente/pedidos/{id}/rejeitar(id=${p.id})}" method="post"
+                          style="border:1px solid rgba(239,68,68,0.35); background:var(--danger-soft); padding:1rem; border-radius:12px; display:flex; flex-direction:column; gap:0.65rem;">
+                        <strong style="color:#dc2626;">✕ Rejeitar Solicitação</strong>
+                        <input type="text" name="motivo" class="form-control" placeholder="Informe a justificativa financeira..." required>
+                        <button type="submit" class="btn btn-danger btn-sm">Rejeitar Pedido</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pedidos Aprovados / Em Andamento -->
+    <h2 style="font-size:1.2rem; margin-bottom:1rem;">Locações Aprovadas / Em Andamento (<span th:text="${#lists.size(pedidosAtivos)}">0</span>)</h2>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(pedidosAtivos)}">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Veículo</th>
+                    <th>Status</th>
+                    <th>Contrato</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${pedidosAtivos}">
+                    <td><strong th:text="'#' + ${p.id}">#1</strong></td>
+                    <td th:text="${p.cliente.nome}">Cliente</td>
+                    <td th:text="${p.automovel.nomeCompleto}">Carro</td>
+                    <td><span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.descricao}">Ativo</span></td>
+                    <td>
+                        <a th:if="${p.contrato != null}" th:href="@{/contratos/{id}(id=${p.contrato.id})}" th:text="${p.contrato.numeroContrato}">CTR</a>
+                    </td>
+                    <td>
+                        <form th:action="@{/agente/pedidos/{id}/finalizar(id=${p.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-secondary btn-sm">Encerrar &amp; Devolver Veículo</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

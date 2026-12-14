@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${automovel.nomeCompleto})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div style="padding-top:1.5rem;">
+        <a th:href="@{/}" class="btn btn-ghost btn-sm">← Voltar ao catálogo</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid-sidebar" style="margin-top:1rem;">
+        <!-- Coluna Principal -->
+        <div style="display:flex; flex-direction:column; gap:1.5rem;">
+            <div class="card" style="padding:0; overflow:hidden;">
+                <div class="car-visual" th:classappend="'cat-' + ${automovel.categoria.name()}" style="height:220px; padding:1.75rem;">
+                    <div style="display:flex; justify-content:space-between; z-index:1;">
+                        <span class="badge" style="background:rgba(255,255,255,0.22); color:#fff;" th:text="${automovel.categoria.descricao}">SUV</span>
+                        <span class="badge"
+                              th:style="${automovel.disponivel} ? 'background:rgba(16,185,129,0.95); color:#fff;' : 'background:rgba(239,68,68,0.95); color:#fff;'"
+                              th:text="${automovel.disponivel} ? 'Disponível para Locação' : 'Indisponível no Momento'">Disponível</span>
+                    </div>
+                    <div style="z-index:1;">
+                        <div style="font-size:0.95rem; opacity:0.9;" th:text="${automovel.marca} + ' · Ano ' + ${automovel.ano} + ' · Matrícula ' + ${automovel.matricula}">Toyota</div>
+                        <h1 style="font-size:2rem; font-weight:800;" th:text="${automovel.modelo}">Corolla Altis</h1>
+                    </div>
+                    <svg class="car-visual-svg" style="width:240px;" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 0 1-1.5-1.5a1.5 1.5 0 0 1 1.5-1.5a1.5 1.5 0 0 1 1.5 1.5a1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 0 1 5 14.5A1.5 1.5 0 0 1 6.5 13A1.5 1.5 0 0 1 8 14.5A1.5 1.5 0 0 1 6.5 16M18.92 6c-.2-.58-.76-1-1.42-1h-11c-.66 0-1.22.42-1.42 1L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-6z"/>
+                    </svg>
+                </div>
+
+                <div style="padding:1.75rem;">
+                    <h3 style="margin-bottom:0.5rem;">Sobre este veículo</h3>
+                    <p style="color:var(--text-muted); margin-bottom:1.25rem;" th:text="${automovel.descricao}">Descrição completa.</p>
+
+                    <div class="grid-4">
+                        <div class="card" style="padding:0.9rem; background:var(--bg-subtle);">
+                            <div class="kpi-label">Placa</div>
+                            <strong th:text="${automovel.placa}">RTA4E21</strong>
+                        </div>
+                        <div class="card" style="padding:0.9rem; background:var(--bg-subtle);">
+                            <div class="kpi-label">Câmbio</div>
+                            <strong th:text="${automovel.cambio}">Automático</strong>
+                        </div>
+                        <div class="card" style="padding:0.9rem; background:var(--bg-subtle);">
+                            <div class="kpi-label">Combustível</div>
+                            <strong th:text="${automovel.combustivel}">Híbrido</strong>
+                        </div>
+                        <div class="card" style="padding:0.9rem; background:var(--bg-subtle);">
+                            <div class="kpi-label">Quilometragem</div>
+                            <strong th:text="${#numbers.formatInteger(automovel.quilometragem, 0, 'POINT')} + ' km'">12.000 km</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avaliações -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <h3>Avaliações de Clientes</h3>
+                    <span class="badge badge-warning" th:text="'★ ' + ${automovel.mediaAvaliacoes} + ' (' + ${automovel.totalAvaliacoes} + ' avaliações)'">★ 4.9</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(automovel.avaliacoes)}" class="page-subtitle" style="margin-bottom:1rem;">
+                    Ainda não há avaliações registradas para este veículo. Seja o primeiro!
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1.5rem;">
+                    <div th:each="av : ${automovel.avaliacoes}" style="padding:1rem; border-radius:12px; background:var(--bg-subtle);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+                            <strong th:text="${av.cliente.nome}">Cliente</strong>
+                            <span style="color:#f59e0b; font-weight:700;" th:text="${'★'.repeat(av.nota)} + ' (' + ${av.nota} + '/5)'">★★★★★</span>
+                        </div>
+                        <p style="font-size:0.9rem; color:var(--text-muted);" th:text="${av.comentario}">Ótimo carro!</p>
+                    </div>
+                </div>
+
+                <form th:if="${isCliente}" th:action="@{/automoveis/{id}/avaliar(id=${automovel.id})}" method="post"
+                      style="border-top:1px solid var(--border); padding-top:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
+                    <h4>Deixe sua avaliação</h4>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="nota">Nota</label>
+                            <select id="nota" name="nota" class="form-control">
+                                <option value="5">5 - Excelente</option>
+                                <option value="4">4 - Muito bom</option>
+                                <option value="3">3 - Regular</option>
+                                <option value="2">2 - Abaixo do esperado</option>
+                                <option value="1">1 - Ruim</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comentario">Comentário</label>
+                            <input id="comentario" name="comentario" type="text" class="form-control" placeholder="Conte como foi sua experiência..." required>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-secondary btn-sm">Enviar Avaliação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Coluna Lateral: Simulador e Pedido Rápido -->
+        <aside class="card" data-simulator th:attr="data-diaria=${automovel.valorDiaria}" style="position:sticky; top:88px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.15rem;">
+                <h3>Simulador &amp; Reserva</h3>
+                <div>
+                    <span class="price-value" th:text="'R$ ' + ${#numbers.formatDecimal(automovel.valorDiaria, 1, 'POINT', 2, 'COMMA')}">R$ 249,90</span>
+                    <span class="price-unit">/dia</span>
+                </div>
+            </div>
+
+            <form th:action="@{/pedidos/novo}" method="post" style="display:flex; flex-direction:column; gap:1rem;">
+                <input type="hidden" name="automovelId" th:value="${automovel.id}">
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="dataInicio">Retirada</label>
+                        <input type="date" id="dataInicio" name="dataInicio" class="form-control" th:value="${hoje}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="dataFim">Devolução</label>
+                        <input type="date" id="dataFim" name="dataFim" class="form-control" th:value="${padraoFim}" required>
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="incluirSeguro" name="incluirSeguro" value="true" checked>
+                    <span>Incluir Seguro Proteção Total (+R$ 35/dia)</span>
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="solicitarCredito" name="solicitarCredito" value="true">
+                    <span>Solicitar Contrato de Crédito Bancário</span>
+                </label>
+
+                <div class="form-group" id="parcelasGroup" style="display:none;">
+                    <label class="form-label" for="parcelasDesejadas">Parcelas (taxa estimada 1,99% a.m.)</label>
+                    <select id="parcelasDesejadas" name="parcelasDesejadas" class="form-control">
+                        <option value="2">2x</option>
+                        <option value="3">3x</option>
+                        <option value="6" selected>6x</option>
+                        <option value="10">10x</option>
+                        <option value="12">12x</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="observacoes">Observações (opcional)</label>
+                    <textarea id="observacoes" name="observacoes" rows="2" class="form-control" placeholder="Ex: Cadeira infantil, retirada às 10h..."></textarea>
+                </div>
+
+                <div style="background:var(--bg-subtle); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.88rem;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:var(--text-muted);">Período</span>
+                        <strong id="simDias">4 dias</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:var(--text-muted);">Diárias</span>
+                        <strong id="simDiarias">R$ 0,00</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:var(--text-muted);">Seguro Total</span>
+                        <strong id="simSeguro">R$ 0,00</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:0.55rem; margin-top:0.25rem; font-size:1.05rem;">
+                        <strong>Total Estimado</strong>
+                        <strong style="color:var(--primary);" id="simTotal">R$ 0,00</strong>
+                    </div>
+                    <div style="text-align:right; font-size:0.8rem; color:var(--text-muted);" id="simParcela">À vista</div>
+                </div>
+
+                <th:block th:if="${isCliente and automovel.disponivel}">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Solicitar Aluguel Agora</button>
+                </th:block>
+                <th:block th:if="${!isAuthenticated}">
+                    <a th:href="@{/login}" class="btn btn-primary btn-lg btn-block">Faça Login para Solicitar</a>
+                </th:block>
+                <th:block th:if="${isAgente}">
+                    <a th:href="@{/frota}" class="btn btn-secondary btn-block">Gerenciar na Frota</a>
+                </th:block>
+                <th:block th:if="${isCliente and !automovel.disponivel}">
+                    <button type="button" class="btn btn-secondary btn-block" disabled>Veículo Indisponível</button>
+                </th:block>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' · AutoFlow Aluguel de Carros'">AutoFlow · Aluguel de Carros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+<header th:fragment="navbar" class="navbar">
+    <div class="container navbar-inner">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 17H3a2 2 0 0 1-2-2v-4l2.5-5A2 2 0 0 1 5.3 5h13.4a2 2 0 0 1 1.8 1l2.5 5v4a2 2 0 0 1-2 2h-2"/>
+                    <circle cx="7.5" cy="17.5" r="2.5"/>
+                    <circle cx="16.5" cy="17.5" r="2.5"/>
+                </svg>
+            </span>
+            <span>AutoFlow</span>
+        </a>
+
+        <nav class="nav-links">
+            <a th:href="@{/}" class="nav-link">Catálogo</a>
+            <a th:if="${isAuthenticated}" th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+            <a th:if="${isAuthenticated}" th:href="@{/pedidos}" class="nav-link">Pedidos</a>
+            <a th:if="${isAuthenticated}" th:href="@{/contratos}" class="nav-link">Contratos</a>
+            <a th:if="${isAgente}" th:href="@{/agente/avaliacoes}" class="nav-link">
+                Avaliações
+                <span th:if="${pendentesCount > 0}" class="nav-badge" th:text="${pendentesCount}">0</span>
+            </a>
+            <a th:if="${isAgente}" th:href="@{/frota}" class="nav-link">Frota</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button id="themeToggleBtn" type="button" class="theme-btn" aria-label="Alternar tema">🌙</button>
+
+            <th:block th:if="${!isAuthenticated}">
+                <a th:href="@{/login}" class="btn btn-secondary btn-sm">Entrar</a>
+                <a th:href="@{/cadastro}" class="btn btn-primary btn-sm">Criar Conta</a>
+            </th:block>
+
+            <th:block th:if="${isAuthenticated}">
+                <a th:href="@{/perfil}" class="user-pill">
+                    <span class="user-avatar" th:text="${#strings.substring(usuarioLogado.nome, 0, 1)}">U</span>
+                    <span th:text="${usuarioLogado.nome}">Usuário</span>
+                </a>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+                </form>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts" class="container">
+    <div th:if="${sucesso}" class="alert alert-success">
+        <span th:text="${sucesso}">Operação realizada com sucesso!</span>
+    </div>
+    <div th:if="${erro}" class="alert alert-danger">
+        <span th:text="${erro}">Ocorreu um erro.</span>
+    </div>
+</div>
+
+<footer th:fragment="footer">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+            <strong>AutoFlow · Sistema de Aluguel de Carros</strong> — Laboratório 2 (Spring Boot MVC + JPA + Crédito Bancário)
+        </div>
+        <div>
+            <a th:href="@{/api/automoveis}" target="_blank" style="margin-right:1rem;">API REST (JSON)</a>
+            <a th:href="@{/h2-console}" target="_blank">Console H2</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

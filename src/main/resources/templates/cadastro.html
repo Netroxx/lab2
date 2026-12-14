@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar Conta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="auth-wrapper" style="max-width:1040px;">
+        <div class="auth-side">
+            <div>
+                <span class="badge" style="background:rgba(255,255,255,0.18); color:#fff; margin-bottom:1rem;">Cadastro Rápido</span>
+                <h2 style="font-size:1.8rem; font-weight:800; line-height:1.2; margin-bottom:0.85rem;">Crie sua conta no AutoFlow</h2>
+                <p style="color:#cbd5e1; font-size:0.93rem;">Escolha o perfil adequado: <strong>Cliente</strong> para alugar veículos e solicitar crédito, ou <strong>Agente</strong> (Empresa/Banco) para avaliar pedidos e emitir contratos.</p>
+            </div>
+            <div style="font-size:0.86rem; color:#cbd5e1; display:flex; flex-direction:column; gap:0.5rem;">
+                <div>✓ Até 3 fontes de rendimento para melhor score</div>
+                <div>✓ Contratos de locação simples ou com crédito</div>
+                <div>✓ Histórico auditável de todas as etapas</div>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="tab-bar">
+                <button type="button" class="tab-btn active" data-tab-target="cliente">👤 Sou Cliente</button>
+                <button type="button" class="tab-btn" data-tab-target="agente">🏦 Sou Agente (Empresa/Banco)</button>
+            </div>
+
+            <!-- Formulário Cliente -->
+            <form data-tab-panel="cliente" th:action="@{/cadastro/cliente}" method="post" style="display:block;">
+                <div style="display:flex; flex-direction:column; gap:0.9rem;">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Nome Completo *</label>
+                            <input name="nome" type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">E-mail *</label>
+                            <input name="email" type="email" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Senha *</label>
+                            <input name="senha" type="password" class="form-control" minlength="6" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefone</label>
+                            <input name="telefone" type="text" class="form-control" placeholder="(31) 99999-0000">
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label class="form-label">CPF *</label>
+                            <input name="cpf" type="text" class="form-control" placeholder="000.000.000-00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">RG *</label>
+                            <input name="rg" type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CNH</label>
+                            <input name="cnh" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Profissão *</label>
+                            <input name="profissao" type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Endereço Completo *</label>
+                            <input name="endereco" type="text" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:0.5rem;">Criar Conta de Cliente</button>
+                </div>
+            </form>
+
+            <!-- Formulário Agente -->
+            <form data-tab-panel="agente" th:action="@{/cadastro/agente}" method="post" style="display:none;">
+                <div style="display:flex; flex-direction:column; gap:0.9rem;">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Nome do Responsável *</label>
+                            <input name="nome" type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Razão Social *</label>
+                            <input name="razaoSocial" type="text" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">E-mail Corporativo *</label>
+                            <input name="email" type="email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Senha *</label>
+                            <input name="senha" type="password" class="form-control" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">CNPJ *</label>
+                            <input name="cnpj" type="text" class="form-control" placeholder="00.000.000/0001-00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Agente *</label>
+                            <select name="tipoAgente" class="form-control">
+                                <option th:each="t : ${tiposAgente}" th:value="${t}" th:text="${t.descricao}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Telefone</label>
+                            <input name="telefone" type="text" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Taxa de Juros Padrão (% a.m.)</label>
+                            <input name="taxaJuros" type="number" step="0.01" value="1.99" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:0.5rem;">Criar Conta de Agente</button>
+                </div>
+            </form>
+
+            <p style="text-align:center; margin-top:1.25rem; font-size:0.9rem; color:var(--text-muted);">
+                Já tem cadastro? <a th:href="@{/login}" style="font-weight:700;">Fazer login</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

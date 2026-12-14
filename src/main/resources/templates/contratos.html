@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contratos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Contratos de Locação &amp; Crédito</h1>
+            <p class="page-subtitle">Visualize, imprima ou assine digitalmente seus contratos emitidos</p>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(contratos)}" class="card" style="text-align:center; padding:3rem;">
+        <h3>Nenhum contrato emitido ainda</h3>
+        <p class="page-subtitle">Assim que um pedido for aprovado por um agente, o contrato aparecerá aqui.</p>
+    </div>
+
+    <div class="grid-2" th:if="${!#lists.isEmpty(contratos)}">
+        <div class="card card-hover" th:each="c : ${contratos}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+                <strong style="font-size:1.1rem;" th:text="${c.numeroContrato}">CTR-2026-0001</strong>
+                <span class="badge" th:classappend="${c.assinado} ? 'badge-success' : 'badge-warning'"
+                      th:text="${c.assinado} ? '✓ Assinado Digitalmente' : '⏳ Aguardando Assinatura'">Status</span>
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.35rem; margin-bottom:1.15rem;">
+                <div><strong>Veículo:</strong> <span th:text="${c.pedido.automovel.nomeCompleto}">Carro</span></div>
+                <div><strong>Cliente:</strong> <span th:text="${c.pedido.cliente.nome}">Cliente</span></div>
+                <div><strong>Agente:</strong> <span th:text="${c.agente.razaoSocial}">Agente</span></div>
+                <div><strong>Modalidade:</strong> <span th:text="${c.tipoContrato.descricao}">Locação</span></div>
+                <div><strong>Condição:</strong>
+                    <strong style="color:var(--primary);" th:text="'R$ ' + ${#numbers.formatDecimal(c.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0</strong>
+                    <span th:text="' (' + ${c.parcelas} + 'x de R$ ' + ${#numbers.formatDecimal(c.valorParcela, 1, 'POINT', 2, 'COMMA')} + ')'"></span>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.8rem; color:var(--text-muted);" th:text="'Emitido em ' + ${#temporals.format(c.dataEmissao, 'dd/MM/yyyy')}">Data</span>
+                <a th:href="@{/contratos/{id}(id=${c.id})}" class="btn btn-primary btn-sm">Abrir Contrato</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

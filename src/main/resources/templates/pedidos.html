@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos de Aluguel')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="${isAgente} ? 'Todos os Pedidos' : 'Meus Pedidos'">Pedidos</h1>
+            <p class="page-subtitle">Consulte status, modifique condições ou acompanhe a aprovação financeira</p>
+        </div>
+        <a th:if="${isCliente}" th:href="@{/pedidos/novo}" class="btn btn-primary">+ Novo Pedido</a>
+    </div>
+
+    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+        <a th:href="@{/pedidos}" class="badge" th:classappend="${statusSelecionado == null} ? 'badge-primary' : 'badge-neutral'">Todos</a>
+        <a th:each="s : ${statuses}" th:href="@{/pedidos(status=${s})}" class="badge"
+           th:classappend="${s == statusSelecionado} ? 'badge-primary' : 'badge-neutral'"
+           th:text="${s.descricao}">Status</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(pedidos)}" class="card" style="text-align:center; padding:3rem;">
+        <h3>Nenhum pedido encontrado</h3>
+        <p class="page-subtitle" style="margin:0.5rem 0 1.25rem;">Crie um novo pedido escolhendo um veículo do catálogo.</p>
+        <a th:href="@{/}" class="btn btn-primary">Explorar Catálogo</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!#lists.isEmpty(pedidos)}">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Veículo</th>
+                    <th th:if="${isAgente}">Cliente</th>
+                    <th>Período</th>
+                    <th>Modalidade</th>
+                    <th>Valor Estimado</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${pedidos}">
+                    <td><strong th:text="'#' + ${p.id}">#1</strong></td>
+                    <td>
+                        <strong th:text="${p.automovel.marca} + ' ' + ${p.automovel.modelo}">Carro</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" th:text="'Placa ' + ${p.automovel.placa}">Placa</div>
+                    </td>
+                    <td th:if="${isAgente}">
+                        <strong th:text="${p.cliente.nome}">Cliente</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" th:text="'Score ' + ${p.cliente.scoreCredito}">Score</div>
+                    </td>
+                    <td>
+                        <span th:text="${#temporals.format(p.dataInicio, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(p.dataFim, 'dd/MM/yyyy')}">Datas</span>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" th:text="${p.quantidadeDias} + ' diária(s)'">4 dias</div>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${p.solicitarCredito} ? 'badge-info' : 'badge-neutral'"
+                              th:text="${p.solicitarCredito} ? 'Crédito (' + ${p.parcelasDesejadas} + 'x)' : 'Direta'">Direta</span>
+                    </td>
+                    <td><strong th:text="'R$ ' + ${#numbers.formatDecimal(p.valorEstimado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></td>
+                    <td><span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.descricao}">Pendente</span></td>
+                    <td>
+                        <div style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-secondary btn-sm">Detalhes</a>
+                            <a th:if="${p.editavel}" th:href="@{/pedidos/{id}/editar(id=${p.id})}" class="btn btn-ghost btn-sm">Editar</a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

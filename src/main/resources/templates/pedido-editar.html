@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Modificar Pedido #' + ${pedido.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="'Modificar Pedido #' + ${pedido.id}">Modificar Pedido</h1>
+            <p class="page-subtitle" th:text="${pedido.automovel.nomeCompleto} + ' · Placa ' + ${pedido.automovel.placa}">Veículo</p>
+        </div>
+        <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-secondary">← Voltar ao Pedido</a>
+    </div>
+
+    <div class="grid-sidebar" data-simulator th:attr="data-diaria=${pedido.automovel.valorDiaria}">
+        <form th:action="@{/pedidos/{id}/editar(id=${pedido.id})}" method="post" class="card" style="display:flex; flex-direction:column; gap:1.1rem;">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="dataInicio">Data de Retirada</label>
+                    <input type="date" id="dataInicio" name="dataInicio" class="form-control" th:value="${pedido.dataInicio}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="dataFim">Data de Devolução</label>
+                    <input type="date" id="dataFim" name="dataFim" class="form-control" th:value="${pedido.dataFim}" required>
+                </div>
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="incluirSeguro" name="incluirSeguro" value="true" th:checked="${pedido.incluirSeguro}">
+                <span>Incluir Seguro Proteção Total (+R$ 35,00/dia)</span>
+            </label>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="solicitarCredito" name="solicitarCredito" value="true" th:checked="${pedido.solicitarCredito}">
+                <span>Solicitar Contrato de Crédito Bancário</span>
+            </label>
+
+            <div class="form-group" id="parcelasGroup">
+                <label class="form-label" for="parcelasDesejadas">Parcelas</label>
+                <select id="parcelasDesejadas" name="parcelasDesejadas" class="form-control">
+                    <option value="2" th:selected="${pedido.parcelasDesejadas == 2}">2x</option>
+                    <option value="3" th:selected="${pedido.parcelasDesejadas == 3}">3x</option>
+                    <option value="6" th:selected="${pedido.parcelasDesejadas == 6}">6x</option>
+                    <option value="10" th:selected="${pedido.parcelasDesejadas == 10}">10x</option>
+                    <option value="12" th:selected="${pedido.parcelasDesejadas == 12}">12x</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="observacoes">Observações</label>
+                <textarea id="observacoes" name="observacoes" rows="3" class="form-control" th:text="${pedido.observacoes}"></textarea>
+            </div>
+
+            <div style="display:flex; gap:0.75rem;">
+                <button type="submit" class="btn btn-primary btn-lg">Salvar Alterações</button>
+                <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-secondary btn-lg">Cancelar</a>
+            </div>
+        </form>
+
+        <aside class="card">
+            <h3 style="margin-bottom:1rem;">Novo Valor Simulado</h3>
+            <div style="background:var(--bg-subtle); border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; gap:0.6rem;">
+                <div style="display:flex; justify-content:space-between;"><span>Duração</span><strong id="simDias">-</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Diárias</span><strong id="simDiarias">-</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Seguro</span><strong id="simSeguro">-</strong></div>
+                <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:0.65rem; font-size:1.1rem;">
+                    <strong>Novo Total</strong><strong style="color:var(--primary);" id="simTotal">-</strong>
+                </div>
+                <div style="text-align:right; font-size:0.84rem; color:var(--text-muted);" id="simParcela">-</div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

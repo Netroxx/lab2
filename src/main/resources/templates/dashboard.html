@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="'Olá, ' + ${usuarioLogado.nome}">Olá, Usuário</h1>
+            <p class="page-subtitle" th:text="${isAgente} ? 'Painel de gestão financeira, contratos e frota' : 'Acompanhe seus pedidos, contratos e score de crédito'">Resumo</p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a th:if="${isCliente}" th:href="@{/pedidos/novo}" class="btn btn-primary">+ Novo Pedido de Aluguel</a>
+            <a th:if="${isCliente}" th:href="@{/perfil}" class="btn btn-secondary">Gerenciar Rendimentos</a>
+            <a th:if="${isAgente}" th:href="@{/agente/avaliacoes}" class="btn btn-primary">Avaliar Pedidos</a>
+            <a th:if="${isAgente}" th:href="@{/frota}" class="btn btn-secondary">Gerenciar Frota</a>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid-4" style="margin-bottom:1.5rem;">
+        <div class="card kpi-card">
+            <span class="kpi-label">Total de Pedidos</span>
+            <span class="kpi-value" th:text="${kpiTotalPedidos}">0</span>
+            <span class="page-subtitle" style="font-size:0.8rem;">Solicitações registradas</span>
+        </div>
+        <div class="card kpi-card">
+            <span class="kpi-label">Aguardando Análise</span>
+            <span class="kpi-value" style="color:var(--warning);" th:text="${kpiPendentes}">0</span>
+            <span class="page-subtitle" style="font-size:0.8rem;">Pendentes ou Em Análise</span>
+        </div>
+        <div class="card kpi-card">
+            <span class="kpi-label">Aprovados / Ativos</span>
+            <span class="kpi-value" style="color:var(--success);" th:text="${kpiAprovados}">0</span>
+            <span class="page-subtitle" style="font-size:0.8rem;">Contratos vigentes</span>
+        </div>
+        <div class="card kpi-card" th:if="${isCliente and cliente != null}">
+            <span class="kpi-label">Seu Score de Crédito</span>
+            <span class="kpi-value" style="color:var(--primary);" th:text="${cliente.scoreCredito} + ' / 950'">750 / 950</span>
+            <span class="page-subtitle" style="font-size:0.8rem;"
+                  th:text="'Renda: R$ ' + ${#numbers.formatDecimal(cliente.rendaTotal, 1, 'POINT', 2, 'COMMA')} + ' · Risco ' + ${cliente.faixaRisco}">Risco Baixo</span>
+        </div>
+        <div class="card kpi-card" th:if="${isAgente}">
+            <span class="kpi-label">Volume em Contratos</span>
+            <span class="kpi-value" style="color:var(--primary);"
+                  th:text="'R$ ' + ${#numbers.formatDecimal(kpiVolumeFinanceiro, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+            <span class="page-subtitle" style="font-size:0.8rem;" th:text="'Frota disponível: ' + ${frotaDisponivel} + '/' + ${frotaTotal}">Frota</span>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="card">
+            <h3 style="margin-bottom:1rem;">Pedidos por Status</h3>
+            <div style="height:240px; position:relative;">
+                <canvas id="chartStatus"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom:1rem;">Frota por Categoria</h3>
+            <div style="height:240px; position:relative;">
+                <canvas id="chartFrota"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pedidos e Contratos Recentes -->
+    <div class="grid-2">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3>Pedidos Recentes</h3>
+                <a th:href="@{/pedidos}" class="btn btn-ghost btn-sm">Ver todos →</a>
+            </div>
+            <div th:if="${#lists.isEmpty(pedidosRecentes)}" class="page-subtitle">Nenhum pedido registrado ainda.</div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <a th:each="p : ${pedidosRecentes}" th:href="@{/pedidos/{id}(id=${p.id})}"
+                   style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; border-radius:12px; background:var(--bg-subtle); color:var(--text);">
+                    <div>
+                        <strong th:text="'#' + ${p.id} + ' · ' + ${p.automovel.marca} + ' ' + ${p.automovel.modelo}">#1 · Carro</strong>
+                        <div style="font-size:0.8rem; color:var(--text-muted);"
+                             th:text="${p.cliente.nome} + ' · ' + ${#temporals.format(p.dataInicio, 'dd/MM')} + ' a ' + ${#temporals.format(p.dataFim, 'dd/MM/yyyy')}">Datas</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="badge" th:classappend="${p.status.cssClass}" th:text="${p.status.descricao}">Pendente</span>
+                        <div style="font-size:0.82rem; font-weight:700; margin-top:0.2rem;"
+                             th:text="'R$ ' + ${#numbers.formatDecimal(p.valorEstimado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3>Contratos Recentes</h3>
+                <a th:href="@{/contratos}" class="btn btn-ghost btn-sm">Ver todos →</a>
+            </div>
+            <div th:if="${#lists.isEmpty(contratosRecentes)}" class="page-subtitle">Nenhum contrato emitido até o momento.</div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <a th:each="c : ${contratosRecentes}" th:href="@{/contratos/{id}(id=${c.id})}"
+                   style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; border-radius:12px; background:var(--bg-subtle); color:var(--text);">
+                    <div>
+                        <strong th:text="${c.numeroContrato}">CTR-2026-0001</strong>
+                        <div style="font-size:0.8rem; color:var(--text-muted);"
+                             th:text="${c.tipoContrato.descricao} + ' · ' + ${c.parcelas} + 'x'">Locação</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="badge" th:classappend="${c.assinado} ? 'badge-success' : 'badge-warning'"
+                              th:text="${c.assinado} ? 'Assinado' : 'Aguardando Assinatura'">Assinado</span>
+                        <div style="font-size:0.82rem; font-weight:700; margin-top:0.2rem;"
+                             th:text="'R$ ' + ${#numbers.formatDecimal(c.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    fetch('/api/dashboard/stats')
+        .then(r => r.json())
+        .then(data => {
+            const statusCtx = document.getElementById('chartStatus');
+            if (statusCtx && data.pedidosPorStatus) {
+                new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data.pedidosPorStatus),
+                        datasets: [{
+                            label: 'Pedidos',
+                            data: Object.values(data.pedidosPorStatus),
+                            backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#6366f1', '#64748b', '#94a3b8'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+
+            const frotaCtx = document.getElementById('chartFrota');
+            if (frotaCtx && data.frotaPorCategoria) {
+                new Chart(frotaCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(data.frotaPorCategoria),
+                        datasets: [{
+                            data: Object.values(data.frotaPorCategoria),
+                            backgroundColor: ['#0ea5e9', '#4f46e5', '#10b981', '#1e293b', '#06b6d4', '#f59e0b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+                });
+            }
+        });
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

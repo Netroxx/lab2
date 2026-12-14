@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gestão de Frota')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Gestão de Frota</h1>
+            <p class="page-subtitle">Cadastre novos veículos, atualize tarifas de diárias ou controle a disponibilidade</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3 id="formTituloFrota">Cadastrar Novo Veículo</h3>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="limparFormFrota()">Limpar Formulário</button>
+        </div>
+        <form id="frotaForm" th:action="@{/frota/salvar}" method="post" style="display:flex; flex-direction:column; gap:0.9rem;">
+            <input type="hidden" id="autoId" name="id">
+            <div class="grid-4">
+                <div class="form-group">
+                    <label class="form-label">Marca *</label>
+                    <input id="autoMarca" name="marca" type="text" class="form-control" placeholder="Ex: Toyota" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Modelo *</label>
+                    <input id="autoModelo" name="modelo" type="text" class="form-control" placeholder="Ex: Corolla Cross" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ano *</label>
+                    <input id="autoAno" name="ano" type="number" class="form-control" value="2026" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Placa *</label>
+                    <input id="autoPlaca" name="placa" type="text" class="form-control" placeholder="ABC1D23" required>
+                </div>
+            </div>
+            <div class="grid-4">
+                <div class="form-group">
+                    <label class="form-label">Matrícula</label>
+                    <input id="autoMatricula" name="matricula" type="text" class="form-control" placeholder="Auto-gerada se vazio">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria *</label>
+                    <select id="autoCategoria" name="categoria" class="form-control">
+                        <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.descricao}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Diária (R$) *</label>
+                    <input id="autoDiaria" name="valorDiaria" type="number" step="0.01" class="form-control" placeholder="249.90" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quilometragem</label>
+                    <input id="autoKm" name="quilometragem" type="number" class="form-control" value="0">
+                </div>
+            </div>
+            <div class="grid-4">
+                <div class="form-group">
+                    <label class="form-label">Cor</label>
+                    <input id="autoCor" name="cor" type="text" class="form-control" value="Branco">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Câmbio</label>
+                    <input id="autoCambio" name="cambio" type="text" class="form-control" value="Automático">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Combustível</label>
+                    <input id="autoCombustivel" name="combustivel" type="text" class="form-control" value="Flex">
+                </div>
+                <div class="form-group" style="justify-content:flex-end;">
+                    <button type="submit" class="btn btn-primary btn-block">Salvar Veículo</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Descrição</label>
+                <input id="autoDescricao" name="descricao" type="text" class="form-control" placeholder="Diferenciais, itens de conforto e segurança...">
+            </div>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Veículo</th>
+                    <th>Placa</th>
+                    <th>Categoria</th>
+                    <th>Diária</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${automoveis}">
+                    <td th:text="${a.matricula}">MAT</td>
+                    <td>
+                        <strong th:text="${a.marca} + ' ' + ${a.modelo} + ' (' + ${a.ano} + ')'">Carro</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);" th:text="${a.cor} + ' · ' + ${a.cambio} + ' · ' + ${a.combustivel}">Specs</div>
+                    </td>
+                    <td th:text="${a.placa}">Placa</td>
+                    <td><span class="badge badge-neutral" th:text="${a.categoria.descricao}">SUV</span></td>
+                    <td><strong th:text="'R$ ' + ${#numbers.formatDecimal(a.valorDiaria, 1, 'POINT', 2, 'COMMA')}">R$ 0</strong></td>
+                    <td>
+                        <span class="badge" th:classappend="${a.disponivel} ? 'badge-success' : 'badge-danger'"
+                              th:text="${a.disponivel} ? 'Disponível' : 'Indisponível'">Status</span>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:0.4rem;">
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                    th:attr="data-id=${a.id},data-marca=${a.marca},data-modelo=${a.modelo},data-ano=${a.ano},data-placa=${a.placa},data-matricula=${a.matricula},data-categoria=${a.categoria.name()},data-cor=${a.cor},data-cambio=${a.cambio},data-combustivel=${a.combustivel},data-diaria=${a.valorDiaria},data-km=${a.quilometragem},data-descricao=${a.descricao}"
+                                    onclick="editarVeiculo(this)">Editar</button>
+                            <form th:action="@{/frota/{id}/disponibilidade(id=${a.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-ghost btn-sm"
+                                        th:text="${a.disponivel} ? 'Pausar' : 'Ativar'">Alternar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

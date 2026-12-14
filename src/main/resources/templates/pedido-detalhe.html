@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedido #' + ${pedido.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+                <h1 class="page-title" th:text="'Pedido #' + ${pedido.id}">Pedido #1</h1>
+                <span class="badge" th:classappend="${pedido.status.cssClass}" th:text="${pedido.status.descricao}">Status</span>
+            </div>
+            <p class="page-subtitle" th:text="'Criado em ' + ${#temporals.format(pedido.data, 'dd/MM/yyyy')} + ' · ' + ${pedido.automovel.nomeCompleto}">Info</p>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <a th:href="@{/pedidos}" class="btn btn-secondary">← Voltar</a>
+            <a th:if="${pedido.editavel}" th:href="@{/pedidos/{id}/editar(id=${pedido.id})}" class="btn btn-primary">Modificar Pedido</a>
+            <a th:if="${pedido.contrato != null}" th:href="@{/contratos/{id}(id=${pedido.contrato.id})}" class="btn btn-success">Ver Contrato</a>
+        </div>
+    </div>
+
+    <!-- Stepper de Progresso -->
+    <div class="stepper">
+        <div class="step-item done">1. Pedido Criado</div>
+        <div class="step-item" th:classappend="${pedido.status.name() == 'EM_ANALISE'} ? 'active' : (${pedido.status.name() == 'APROVADO' or pedido.status.name() == 'ATIVO' or pedido.status.name() == 'FINALIZADO'} ? 'done' : '')">
+            2. Análise Financeira
+        </div>
+        <div class="step-item" th:classappend="${pedido.status.name() == 'APROVADO'} ? 'active' : (${pedido.status.name() == 'ATIVO' or pedido.status.name() == 'FINALIZADO'} ? 'done' : '')">
+            3. Contrato Emitido
+        </div>
+        <div class="step-item" th:classappend="${pedido.status.name() == 'ATIVO'} ? 'active' : (${pedido.status.name() == 'FINALIZADO'} ? 'done' : '')">
+            4. Veículo Liberado / Finalizado
+        </div>
+    </div>
+
+    <div class="grid-sidebar">
+        <div style="display:flex; flex-direction:column; gap:1.35rem;">
+            <div class="card">
+                <h3 style="margin-bottom:1rem;">Detalhes da Locação</h3>
+                <div class="grid-2" style="gap:1rem;">
+                    <div>
+                        <div class="kpi-label">Veículo</div>
+                        <strong th:text="${pedido.automovel.nomeCompleto}">Carro</strong>
+                        <div class="page-subtitle" style="font-size:0.84rem;" th:text="'Placa ' + ${pedido.automovel.placa} + ' · ' + ${pedido.automovel.categoria.descricao}">Placa</div>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Período</div>
+                        <strong th:text="${#temporals.format(pedido.dataInicio, 'dd/MM/yyyy')} + ' até ' + ${#temporals.format(pedido.dataFim, 'dd/MM/yyyy')}">Datas</strong>
+                        <div class="page-subtitle" style="font-size:0.84rem;" th:text="${pedido.quantidadeDias} + ' diária(s)'">4 dias</div>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Valor Estimado</div>
+                        <strong style="font-size:1.25rem; color:var(--primary);"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(pedido.valorEstimado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+                        <div class="page-subtitle" style="font-size:0.84rem;"
+                             th:text="${pedido.solicitarCredito} ? 'Crédito em ' + ${pedido.parcelasDesejadas} + 'x' : 'Locação Direta'">Modalidade</div>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Seguro Proteção Total</div>
+                        <strong th:text="${pedido.incluirSeguro} ? 'Incluso (+R$ 35/dia)' : 'Não contratado'">Incluso</strong>
+                    </div>
+                </div>
+
+                <div th:if="${pedido.observacoes != null and !pedido.observacoes.isBlank()}"
+                     style="margin-top:1.15rem; padding:0.9rem; border-radius:10px; background:var(--bg-subtle);">
+                    <div class="kpi-label">Observações do Cliente</div>
+                    <p style="font-size:0.9rem;" th:text="${pedido.observacoes}">Obs</p>
+                </div>
+
+                <div th:if="${pedido.parecerFinanceiro != null and !pedido.parecerFinanceiro.isBlank()}"
+                     style="margin-top:1rem; padding:0.9rem; border-radius:10px; background:var(--info-soft);">
+                    <div class="kpi-label">Parecer Financeiro do Agente</div>
+                    <p style="font-size:0.9rem;" th:text="${pedido.parecerFinanceiro}">Parecer</p>
+                    <div th:if="${pedido.agenteAvaliador != null}" style="font-size:0.8rem; color:var(--text-muted); margin-top:0.35rem;"
+                         th:text="'Avaliado por: ' + ${pedido.agenteAvaliador.razaoSocial}">Agente</div>
+                </div>
+            </div>
+
+            <!-- Linha do Tempo (Auditoria) -->
+            <div class="card">
+                <h3 style="margin-bottom:1.1rem;">Histórico de Movimentações</h3>
+                <div class="timeline">
+                    <div class="timeline-item" th:each="h : ${historico}">
+                        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                            <strong th:text="${h.statusNovo != null} ? ${h.statusNovo.descricao} : 'Atualização'">Status</strong>
+                            <span style="font-size:0.78rem; color:var(--text-muted);"
+                                  th:text="${#temporals.format(h.dataHora, 'dd/MM/yyyy HH:mm')} + ' · ' + ${h.responsavel}">Data</span>
+                        </div>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;" th:text="${h.descricao}">Descrição</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lateral: Ações e Dados do Cliente -->
+        <aside style="display:flex; flex-direction:column; gap:1.25rem;">
+            <div class="card">
+                <h3 style="margin-bottom:0.85rem;">Perfil do Solicitante</h3>
+                <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.9rem;">
+                    <div><strong>Nome:</strong> <span th:text="${pedido.cliente.nome}">Nome</span></div>
+                    <div><strong>CPF:</strong> <span th:text="${pedido.cliente.cpf}">CPF</span></div>
+                    <div><strong>Profissão:</strong> <span th:text="${pedido.cliente.profissao}">Prof</span></div>
+                    <div><strong>Renda Declarada:</strong>
+                        <strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.cliente.rendaTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0</strong>
+                    </div>
+                    <div><strong>Score:</strong>
+                        <span class="badge badge-primary" th:text="${pedido.cliente.scoreCredito} + ' (' + ${pedido.cliente.faixaRisco} + ')'">750</span>
+                    </div>
+                    <div><strong>Comprometimento Estimado:</strong>
+                        <span th:text="${pedido.comprometimentoRenda} + '%'">10%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" th:if="${pedido.cancelavel}">
+                <h4 style="margin-bottom:0.65rem;">Cancelar Pedido</h4>
+                <form th:action="@{/pedidos/{id}/cancelar(id=${pedido.id})}" method="post" style="display:flex; flex-direction:column; gap:0.75rem;">
+                    <input type="text" name="motivo" class="form-control" placeholder="Motivo do cancelamento (opcional)">
+                    <button type="submit" class="btn btn-danger btn-sm btn-block"
+                            onclick="return confirm('Tem certeza que deseja cancelar este pedido?');">
+                        Cancelar Pedido
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

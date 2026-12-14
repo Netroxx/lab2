@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Novo Pedido de Aluguel')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Novo Pedido de Aluguel</h1>
+            <p class="page-subtitle">Selecione o veículo, defina o período e simule o parcelamento bancário em tempo real</p>
+        </div>
+        <a th:href="@{/pedidos}" class="btn btn-secondary">← Voltar aos Pedidos</a>
+    </div>
+
+    <div class="grid-sidebar" data-simulator>
+        <form th:action="@{/pedidos/novo}" method="post" class="card" style="display:flex; flex-direction:column; gap:1.15rem;">
+            <div class="form-group">
+                <label class="form-label" for="automovelId">Automóvel Disponível *</label>
+                <select id="automovelId" name="automovelId" class="form-control" required>
+                    <option th:each="a : ${automoveis}"
+                            th:value="${a.id}"
+                            th:attr="data-diaria=${a.valorDiaria}"
+                            th:selected="${automovelSelecionadoId != null and automovelSelecionadoId == a.id}"
+                            th:text="${a.marca} + ' ' + ${a.modelo} + ' (' + ${a.ano} + ') — R$ ' + ${#numbers.formatDecimal(a.valorDiaria, 1, 'POINT', 2, 'COMMA')} + '/dia'">
+                    </option>
+                </select>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="dataInicio">Data de Retirada *</label>
+                    <input type="date" id="dataInicio" name="dataInicio" class="form-control" th:value="${hoje}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="dataFim">Data de Devolução *</label>
+                    <input type="date" id="dataFim" name="dataFim" class="form-control" th:value="${padraoFim}" required>
+                </div>
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="incluirSeguro" name="incluirSeguro" value="true" checked>
+                <span>Incluir Seguro Proteção Total (+R$ 35,00/dia)</span>
+            </label>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="solicitarCredito" name="solicitarCredito" value="true">
+                <span>Vincular Contrato de Crédito Bancário (sujeito a análise de agente)</span>
+            </label>
+
+            <div class="form-group" id="parcelasGroup" style="display:none;">
+                <label class="form-label" for="parcelasDesejadas">Quantidade de Parcelas</label>
+                <select id="parcelasDesejadas" name="parcelasDesejadas" class="form-control">
+                    <option value="2">2x</option>
+                    <option value="3">3x</option>
+                    <option value="6" selected>6x</option>
+                    <option value="10">10x</option>
+                    <option value="12">12x</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="observacoes">Observações para o Agente</label>
+                <textarea id="observacoes" name="observacoes" rows="3" class="form-control" placeholder="Informe detalhes da viagem, horário de retirada ou preferência de banco..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">Confirmar e Enviar Pedido</button>
+        </form>
+
+        <aside class="card" style="position:sticky; top:88px;">
+            <h3 style="margin-bottom:1rem;">Resumo Financeiro em Tempo Real</h3>
+            <div style="background:var(--bg-subtle); border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; gap:0.65rem;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-muted);">Duração</span>
+                    <strong id="simDias">4 dias</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-muted);">Valor das Diárias</span>
+                    <strong id="simDiarias">R$ 0,00</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-muted);">Seguro Proteção Total</span>
+                    <strong id="simSeguro">R$ 0,00</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:0.75rem; font-size:1.15rem;">
+                    <strong>Total Estimado</strong>
+                    <strong style="color:var(--primary);" id="simTotal">R$ 0,00</strong>
+                </div>
+                <div style="text-align:right; font-size:0.84rem; color:var(--text-muted);" id="simParcela">À vista</div>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:1rem;">
+                💡 Dica: Mantenha suas fontes de rendimento atualizadas no seu <a th:href="@{/perfil}">Perfil</a> para agilizar a aprovação do crédito.
+            </p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

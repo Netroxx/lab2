@@ -1,135 +1,74 @@
-# Desenvolvimento do Laboratório 2 - Sistema de Aluguel
-
-# 🚗 Sistema de Aluguel de Carros
+# 🚗 AutoFlow — Sistema de Aluguel de Carros (Laboratório 2)
 
 ## 📌 Sobre o Projeto
-Este projeto tem como objetivo o desenvolvimento de um **sistema web para gestão de aluguel de automóveis**, permitindo que usuários realizem, modifiquem, consultem e cancelem pedidos de aluguel de forma online.
+O **AutoFlow** é um sistema web completo para **gestão de aluguel de automóveis com análise financeira e contratos de crédito**, desenvolvido em **Java 17 + Spring Boot (MVC, Data JPA, Security, Thymeleaf)**.
 
-O sistema também permite que **agentes (empresas e bancos)** avaliem e aprovem os pedidos com base em critérios financeiros.
-
----
-
-## 🎯 Objetivos
-- Desenvolver um sistema seguindo **arquitetura MVC**
-- Implementar funcionalidades principais de aluguel de veículos
-- Garantir alinhamento entre **modelagem UML e código**
-- Criar um sistema funcional com base nos requisitos levantados
+O projeto evoluiu a modelagem inicial do Laboratório 2 para uma aplicação funcional completa, com novas interfaces modernas (modo claro/escuro), fluxo completo de pedidos e contratos, simulação de crédito bancário em tempo real, painel analítico e API REST.
 
 ---
 
-## 🧠 Requisitos do Sistema
+## ✨ Funcionalidades e Novos Requisitos Implementados
 
-### 👤 Usuários (Clientes)
-- Cadastro no sistema
-- Criar pedidos de aluguel
-- Consultar pedidos
-- Modificar pedidos
-- Cancelar pedidos
+### 👤 Clientes
+- **Cadastro e Autenticação** segura com Spring Security + BCrypt (`/cadastro`, `/login`)
+- **Catálogo Inteligente de Frota** com filtros por marca/modelo/placa, categoria, disponibilidade e preço máximo (`/`)
+- **Simulador em Tempo Real** de diárias, seguro total (+R$ 35/dia) e financiamento bancário (Tabela Price) (`/automoveis/{id}`, `/pedidos/novo`)
+- **Gestão Completa de Pedidos**: criar, consultar status com stepper visual, modificar datas/condições, cancelar e acompanhar linha do tempo de auditoria (`/pedidos`)
+- **Perfil & Rendimentos (até 3 fontes)**: cadastro de empregadores e rendas com cálculo automático de **Score de Crédito (350–950)** e faixa de risco (`/perfil`)
+- **Contratos Digitais**: visualização formatada para impressão/PDF e **assinatura digital com 1 clique** (`/contratos`)
+- **Avaliações de Veículos**: sistema de notas (1 a 5 estrelas) e comentários por clientes
 
-### 🏢 Agentes (Empresas/Bancos)
-- Avaliar pedidos
-- Modificar pedidos
-- Aprovar ou rejeitar contratos
+### 🏦 Agentes (Empresas Locadoras e Bancos)
+- **Mesa de Avaliação Financeira (`/agente/avaliacoes`)**:
+  - Visualização das fontes de rendimento do cliente, score de crédito e **barra de comprometimento de renda (%)**
+  - Colocar pedidos **Em Análise**, **Aprovar & Emitir Contrato** (com taxa de juros e parcelamento customizáveis) ou **Rejeitar** com parecer registrado
+  - Encerrar locações ativas devolvendo o veículo à frota disponível
+- **Gestão de Frota (CRUD de Automóveis)** (`/frota`): cadastrar, editar dados/tarifas e pausar/ativar disponibilidade
+- **Dashboard Analítico (`/dashboard`)**: KPIs em tempo real e gráficos interativos (Chart.js) de pedidos por status e frota por categoria
 
----
-
-## 🚘 Dados Gerenciados
-
-### 👤 Cliente
-- Nome  
-- CPF  
-- RG  
-- Endereço  
-- Profissão  
-- Empregador(es)  
-- Renda (até 3 fontes)  
-
-### 🚗 Automóvel
-- Matrícula  
-- Ano  
-- Marca  
-- Modelo  
-- Placa  
-
-### 📄 Contrato
-- Pode estar vinculado a um **contrato de crédito**
-- Pode envolver:
-  - Cliente  
-  - Empresa  
-  - Banco  
+### 🔌 API REST
+- `GET /api/automoveis` — Lista completa da frota em JSON
+- `GET /api/simular` — Simulação de locação e crédito via query params
+- `GET /api/dashboard/stats` — Estatísticas agregadas para gráficos
 
 ---
 
-## 🏗️ Arquitetura
+## 🔐 Contas de Demonstração (Pré-carregadas)
+Ao iniciar o sistema, o `DataSeeder` popula automaticamente 8 veículos, pedidos de exemplo, contratos, avaliações e 3 contas prontas (também acessíveis com 1 clique na tela de login):
 
-O sistema segue o padrão:
-
-- **MVC (Model - View - Controller)**
-- Aplicação Web em **Java (Spring Boot)**
-
-Divisão em subsistemas:
-- Gestão de pedidos e contratos
-- Geração dinâmica de páginas web
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| 👤 Cliente (Lucas Almeida) | `cliente@autoflow.com` | `123456` |
+| 🏦 Agente Bancário (Banco CredAuto) | `banco@autoflow.com` | `123456` |
+| 🏢 Agente Empresa (AutoFlow Locadora) | `empresa@autoflow.com` | `123456` |
 
 ---
 
-## 🔄 Processo de Desenvolvimento
+## 🚀 Como Executar
 
-### 🧩 Sprint 01
-- Diagrama de Casos de Uso  
-- Histórias de Usuário  
-- Diagrama de Classes  
-- Diagrama de Pacotes  
+### Modo Desenvolvimento (H2 em memória — pronto para uso imediato)
+```bash
+./mvnw spring-boot:run
+```
+Acesse em: **http://localhost:8080**  
+Console H2 disponível em: **http://localhost:8080/h2-console** (JDBC URL: `jdbc:h2:mem:alugueldb`, usuário `sa`, senha vazia).
 
-### 🔧 Sprint 02
-- Revisão dos diagramas  
-- Diagrama de Componentes  
-- CRUD de Cliente (Java + MVC)  
+### Modo Produção (PostgreSQL)
+Configure as variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` e execute:
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
+```
 
-### 🚀 Sprint 03
-- Revisão final dos diagramas  
-- Diagrama de Implantação  
-- Protótipo funcional:
-  - Criar pedido  
-  - Consultar status do pedido  
-
----
+### Executar Testes Automatizados
+```bash
+./mvnw test
+```
 
 ---
 
 ## 📊 Diagramas
-
-Os diagramas do projeto estão disponíveis na pasta `docs`:
-
-- 📌 **Casos de Uso** → `docs/CasosUso.pdf`
-- 📦 **Diagrama de Pacotes** → `docs/DiagramaPacotes.pdf`
-- 🧱 **Diagrama UML (Classes)** → `docs/DiagramaUML.pdf`
-- 👥 **Personas** → `docs/Personas.pdf`
-
----
-
-## ✅ Critérios de Avaliação
-
-- Qualidade do sistema produzido  
-- Aderência aos requisitos  
-- Alinhamento entre UML e implementação  
-- Evolução dos modelos ao longo das sprints  
-
----
-
-## ⚙️ Tecnologias Utilizadas
-
-- Java  
-- Spring Boot  
-- Spring MVC    
-- Git / GitHub  
-
----
-
-## 🚀 Como Executar o Projeto
-
-### Maven
-```bash
-git clone <url-do-repositorio>
-cd projeto
-./mvnw spring-boot:run
+Os diagramas originais do projeto estão disponíveis na pasta `docs`:
+- `docs/CasosUso.pdf`
+- `docs/DiagramaPacotes.pdf`
+- `docs/DiagramaUML.pdf`
+- `docs/Personas.pdf`

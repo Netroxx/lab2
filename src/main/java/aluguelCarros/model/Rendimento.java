@@ -1,20 +1,48 @@
 package aluguelCarros.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "rendimento")
 public class Rendimento {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Column(nullable = false)
     private String entidadeEmpregadora;
+
+    private String cargo;
+
     private double valor;
-    private Cliente cliente; // essa variavel representa que cada rendimento tem seu proprio cliente
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
+
+    public Rendimento() {
+    }
 
     public Rendimento(String entidadeEmpregadora, double valor, Cliente cliente) {
         this.entidadeEmpregadora = entidadeEmpregadora;
         this.valor = valor;
         this.cliente = cliente;
+    }
+
+    public Rendimento(String entidadeEmpregadora, String cargo, double valor, Cliente cliente) {
+        this.entidadeEmpregadora = entidadeEmpregadora;
+        this.cargo = cargo;
+        this.valor = valor;
+        this.cliente = cliente;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public String getEntidadeEmpregadora() {
@@ -23,6 +51,14 @@ public class Rendimento {
 
     public void setEntidadeEmpregadora(String entidadeEmpregadora) {
         this.entidadeEmpregadora = entidadeEmpregadora;
+    }
+
+    public String getCargo() {
+        return cargo;
+    }
+
+    public void setCargo(String cargo) {
+        this.cargo = cargo;
     }
 
     public double getValor() {
@@ -40,10 +76,4 @@ public class Rendimento {
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
     }
-
-    
-
-
-
-    
 }

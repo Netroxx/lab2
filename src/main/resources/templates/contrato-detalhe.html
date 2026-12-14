@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contrato ' + ${contrato.numeroContrato})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="page-header no-print">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.7rem;">
+                <h1 class="page-title" th:text="${contrato.numeroContrato}">CTR-2026-0001</h1>
+                <span class="badge" th:classappend="${contrato.assinado} ? 'badge-success' : 'badge-warning'"
+                      th:text="${contrato.assinado} ? 'Assinado Digitalmente' : 'Pendente de Assinatura'">Status</span>
+            </div>
+            <p class="page-subtitle" th:text="${contrato.tipoContrato.descricao} + ' · Emitido por ' + ${contrato.agente.razaoSocial}">Info</p>
+        </div>
+        <div style="display:flex; gap:0.6rem;">
+            <a th:href="@{/contratos}" class="btn btn-secondary">← Voltar</a>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 Imprimir / PDF</button>
+            <form th:if="${isCliente and !contrato.assinado}" th:action="@{/contratos/{id}/assinar(id=${contrato.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-success">✍ Assinar Digitalmente</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="contract-paper">
+        <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--border); padding-bottom:1.25rem; margin-bottom:1.5rem; white-space:normal;">
+            <div>
+                <h2 style="font-size:1.35rem; font-weight:800;">AUTOFLOW · SISTEMA DE ALUGUEL DE CARROS</h2>
+                <div style="color:var(--text-muted); font-size:0.88rem;" th:text="'Número do Documento: ' + ${contrato.numeroContrato}">CTR</div>
+            </div>
+            <div style="text-align:right; font-size:0.88rem;">
+                <div><strong>Emissão:</strong> <span th:text="${#temporals.format(contrato.dataEmissao, 'dd/MM/yyyy')}">Data</span></div>
+                <div><strong>Vencimento:</strong> <span th:text="${#temporals.format(contrato.dataVencimento, 'dd/MM/yyyy')}">Venc</span></div>
+            </div>
+        </div>
+
+        <div th:text="${contrato.termo}">Termos do contrato...</div>
+
+        <div style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px dashed var(--border); display:grid; grid-template-columns:1fr 1fr; gap:2rem; white-space:normal;">
+            <div>
+                <div class="kpi-label">Agente Emissor</div>
+                <strong th:text="${contrato.agente.razaoSocial}">Agente</strong>
+                <div style="font-size:0.84rem; color:var(--text-muted);" th:text="'CNPJ: ' + ${contrato.agente.cnpj}">CNPJ</div>
+                <div class="badge badge-success" style="margin-top:0.5rem;">✓ Validado Eletronicamente</div>
+            </div>
+            <div>
+                <div class="kpi-label">Locatário (Cliente)</div>
+                <strong th:text="${contrato.pedido.cliente.nome}">Cliente</strong>
+                <div style="font-size:0.84rem; color:var(--text-muted);" th:text="'CPF: ' + ${contrato.pedido.cliente.cpf}">CPF</div>
+                <div th:if="${contrato.assinado}" class="badge badge-success" style="margin-top:0.5rem;"
+                     th:text="'✓ Assinado em ' + ${#temporals.format(contrato.assinadoEm, 'dd/MM/yyyy HH:mm')}">Assinado</div>
+                <div th:if="${!contrato.assinado}" class="badge badge-warning" style="margin-top:0.5rem;">Aguardando assinatura digital</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
